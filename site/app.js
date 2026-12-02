@@ -21,7 +21,7 @@ let recommendationLayer = L.layerGroup().addTo(map);
 const translations = {
   en: {
     title: 'Montreal Community & Recreation Map for Older Adults',
-    mapDescription: 'For older adults and their loved ones, this map helps locate community and recreation spaces across Montreal. Search by place, borough, or postal code, then select a marker for details.',
+    mapDescription: 'For older adults and their loved ones, this map helps locate community and recreation spaces across Montreal. Search by place, borough, or postal code, then select a marker. Its details appear in the Selected Place section.',
     howToHeading: 'How to use this map:',
     howToInstructions: 'Search for a place, borough, or postal code; use the place-type checkboxes to filter results; open “More map options” for borough selection and optional layers; select a marker for details.',
     loadingMap: 'Loading map...',
@@ -109,7 +109,7 @@ const translations = {
   },
   fr: {
     title: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
-    mapDescription: 'Cette carte aide les personnes aînées et leurs proches à trouver des lieux communautaires et de loisirs à Montréal. Recherchez un lieu, un arrondissement ou un code postal, puis sélectionnez un marqueur pour afficher ses détails.',
+    mapDescription: 'Cette carte aide les personnes aînées et leurs proches à trouver des lieux communautaires et de loisirs à Montréal. Recherchez un lieu, un arrondissement ou un code postal, puis sélectionnez un marqueur. Ses détails s’affichent dans la section « Lieu sélectionné ».',
     howToHeading: 'Comment utiliser cette carte :',
     howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; utilisez les cases à cocher pour filtrer les types de lieux; ouvrez « Plus d’options de carte » pour choisir un arrondissement et afficher les couches facultatives; sélectionnez un marqueur pour voir les détails.',
     loadingMap: 'Chargement de la carte...',
