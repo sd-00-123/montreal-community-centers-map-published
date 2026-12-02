@@ -272,10 +272,31 @@ h1, h2 { color: var(--accent); }
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);   /* story column, then a wider map */
+  grid-template-areas:
+    "story-top map"
+    "story-bottom map";
   gap: 24px;
 }
+.story-top {
+  grid-area: story-top;
+}
+.story-bottom {
+  grid-area: story-bottom;
+}
+.map-column {
+  grid-area: map;
+  min-width: 0;
+  position: relative;
+}
 @media (max-width: 700px) {
-  .page { grid-template-columns: minmax(0, 1fr); }   /* one column on a phone */
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "story-top"
+      "map"
+      "story-bottom";
+    gap: 12px;
+  }
 }
 
 h1, h2 { color: var(--accent); line-height: 1.2; }
@@ -401,9 +422,7 @@ h2 { font-size: 20px; margin-top: 28px; }
 }
 a { color: var(--accent); }
 #map {
-  height: 65vh;
-  min-height: 400px;
-  max-height: 720px;
+  height: clamp(360px, 65vh, 720px);
   border-radius: 8px;
 }
 
@@ -593,12 +612,4 @@ a { color: var(--accent); }
   accent-color: #1F2D5A;
   cursor: pointer;
   flex-shrink: 0;
-}
-
-/* on a narrow screen the panel goes below the map instead of squeezing it to nothing. */
-@media (max-width: 375px) {
-  main { flex-direction: column; height: auto; }
-  #map { flex: none; height: 60vh; order: 1; }
-  #panel { width: auto; order: 2; border-right: 0; border-top: 3px solid #DCBD23; }
-  header p { font-size: 12px; }
 }
