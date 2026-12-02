@@ -27,9 +27,9 @@
       <p id="map-instructions">
         <strong data-i18n="howToHeading">How to use this map:</strong>
         <span data-i18n="howToInstructions">Search by place, borough, or postal code. Choose a place
-          type to narrow the results. Select a marker; find its details in Selected Place below the
-          filters. Open “Boroughs and map layers” to focus on a borough, show transit or density
-          information, or view the map legend.</span>
+          type to narrow the results. Select a marker to see its details in Selected Place. Open
+          “Boroughs and map layers” to focus on a borough, show transit or density information, or
+          view the map legend.</span>
       </p>
       <div class="search-control">
         <label for="place-search" data-i18n="searchLabel">Search</label>
@@ -86,14 +86,6 @@
           </div>
         </details>
       </section>
-      <section id="place-details" class="place-details" aria-live="polite">
-        <h2 data-i18n="selectedPlace">Selected Place</h2>
-        <div id="place-details-content">
-          <p data-i18n="selectPlacePrompt">
-            Select a place marker on the map to see its description and details.
-          </p>
-        </div>
-      </section>
     </section>
     <div class="map-column">
       <aside id="nearest-recommendations" class="nearest-recommendations"
@@ -103,6 +95,14 @@
         aria-describedby="map-description" tabindex="0"></div>
     </div>
     <section class="story story-bottom">
+      <section id="place-details" class="place-details" aria-live="polite">
+        <h2 data-i18n="selectedPlace">Selected Place</h2>
+        <div id="place-details-content">
+          <p data-i18n="selectPlacePrompt">
+            Select a place marker on the map to see its description and details.
+          </p>
+        </div>
+      </section>
       <p id="center" data-i18n="welcomeMessage"></p>
       <p id="status" class="visually-hidden" role="status" aria-live="assertive"
         data-i18n="loadingMap">Loading map...</p>
@@ -117,7 +117,7 @@
   <script src="vendor/leaflet/leaflet.js"></script>
     <script src="vendor/markercluster/leaflet.markercluster.js"></script>
     <!-- MANAGEMENT: Update the version query when app.js changes. -->
-    <script src="app.js?v=nearest-close-20261202"></script>
+    <script src="app.js?v=mobile-flow-20261202"></script>
 </body>
       <script src="remember.js?v=map-ui-20261201"></script>
 <script>rememberView(map);</script>
