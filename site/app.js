@@ -97,6 +97,7 @@ const translations = {
     densityNone: 'None'
     ,
     nearestOptions: 'Nearest Options',
+    closeNearestOptions: 'Close nearest options',
     busStop: 'Bus stop',
     metroStation: 'Metro station',
     communityCentre: 'Community centre',
@@ -185,6 +186,7 @@ const translations = {
     densityNone: 'Aucun'
     ,
     nearestOptions: 'Options d’urgence les plus proches',
+    closeNearestOptions: 'Fermer les options les plus proches',
     busStop: 'Arrêt d’autobus',
     metroStation: 'Station de métro',
     communityCentre: 'Centre communautaire',
@@ -409,12 +411,16 @@ map.fitBounds(L.latLngBounds(recommendationPoints), {
 
     const panel = targetPanel || document.getElementById('nearest-recommendations');
     if (panel) {
-      panel.innerHTML = (targetPanel ? '' : '<h2>' + translate('nearestOptions') + '</h2>') +
+      panel.innerHTML = (targetPanel ? '' :
+        '<div class="nearest-header"><h2>' + translate('nearestOptions') +
+        '</h2><button class="nearest-close-button" type="button" aria-label="' +
+        translate('closeNearestOptions') + '">&times;</button></div>') +
         '<div>' + translate('distance') + ': ' +
         (currentLanguage === 'fr' ? 'distance à vol d’oiseau' : 'straight-line estimate') +
         '</div><ul>' + list + '</ul>';
       if (!targetPanel) {
         panel.hidden = false;
+        panel.querySelector('.nearest-close-button').addEventListener('click', hideNearestRecommendations);
       }
     }
   }
