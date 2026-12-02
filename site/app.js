@@ -50,6 +50,7 @@ const translations = {
     searchAddressNotFound: 'Address not found',
     searchAddressError: 'Could not find that address',
     selectedPlace: 'Selected Place',
+    selectPlacePrompt: 'Select a place marker on the map to see its description and details.',
     description: 'Description',
     accessibility: 'Accessibility',
     filterHeading: 'Map filters',
@@ -135,6 +136,7 @@ const translations = {
     searchAddressNotFound: 'Adresse introuvable',
     searchAddressError: 'Impossible de trouver cette adresse',
     selectedPlace: 'Lieu sélectionné',
+    selectPlacePrompt: 'Sélectionnez un marqueur sur la carte pour voir sa description et ses détails.',
     description: 'Description',
     accessibility: 'Accessibilité',
     filterHeading: 'Filtres de la carte',
@@ -908,11 +910,7 @@ map.on('clearMapClutter', function () {
   lastRecommendationPoint = null;
   hideNearestRecommendations();
   selectedPlaceFeature = null;
-
-  const placeDetails = document.getElementById('place-details');
-  if (placeDetails) {
-    placeDetails.hidden = true;
-  }
+  showPlaceDetailsPrompt();
 });
 
 // Update the page with a small JavaScript demonstration.
@@ -1320,6 +1318,14 @@ function updatePlaceCount() {
     ? translate('noMatch')
     : shown + ' ' + (currentLanguage === 'fr' ? 'sur ' : 'of ') +
       placesData.features.length + ' ' + translate('placesShown');
+}
+
+function showPlaceDetailsPrompt() {
+  const content = document.getElementById('place-details-content');
+  if (content) {
+    content.innerHTML = '<p data-i18n="selectPlacePrompt">' +
+      escapeHtml(translate('selectPlacePrompt')) + '</p>';
+  }
 }
 
 function showPlaceDetails(feature) {
