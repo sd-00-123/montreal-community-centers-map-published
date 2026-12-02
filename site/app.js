@@ -549,6 +549,7 @@ function showDataLoadError(dataFile) {
       'Le fichier de données ' + dataFile +
         ' n’a pas été chargé, car l’URL demandée est bloquée ou indisponible.'
     );
+    status.classList.remove('visually-hidden');
     status.classList.add('status-error');
   }
 }
