@@ -65,8 +65,39 @@ h1, h2 { color: var(--accent); }
   color: var(--accent);
   cursor: pointer;
   font-size: 20px;
-  padding: 10px 20px;
+  font-weight: bold;
+  min-height: 48px;
+  min-width: 52px;
+  padding: 8px 18px;
 }
+
+#map .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 26px;
+  font-weight: bold;
+}
+#map .leaflet-control-zoom a:focus-visible,
+#map .geog464-reset:focus-visible {
+  outline: 3px solid #DCBD23;
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+#map .leaflet-control-zoom a:hover {
+  background: #e7f2fa;
+  color: #1F2D5A;
+}
+#map .geog464-reset {
+  min-height: 44px;
+  padding: 8px 12px !important;
+  border: 2px solid #1F2D5A !important;
+  color: #1F2D5A;
+  font-size: 15px !important;
+  font-weight: bold;
+}
+
 #map .leaflet-top.leaflet-right .memory-panel {
   margin-top: 70px;
 }
@@ -125,7 +156,9 @@ h1, h2 { color: var(--accent); }
   cursor: pointer;
   font-size: 22px;
   line-height: 1;
-  padding: 2px 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
 }
 .nearest-close-button:hover,
 .nearest-close-button:focus {
@@ -161,8 +194,11 @@ h1, h2 { color: var(--accent); }
   border-radius: 4px;
   color: #fff;
   cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
   margin-top: 8px;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 9px 12px;
 }
 .popup-action-buttons {
   display: inline-flex;
@@ -175,8 +211,11 @@ h1, h2 { color: var(--accent); }
   border-radius: 4px;
   color: #fff;
   cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
   margin-top: 8px;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 9px 12px;
 }
 .google-maps-button {
   background: #34a853;
@@ -184,8 +223,11 @@ h1, h2 { color: var(--accent); }
   border-radius: 4px;
   color: #fff;
   cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
   margin-top: 8px;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 9px 12px;
 }
 .weather-options-button:focus,
 .weather-options-button:hover,
@@ -390,19 +432,24 @@ a { color: var(--accent); }
   margin-top: 8px;
 }
 .map-options > summary {
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #8794a5;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 2px solid #1F2D5A;
   border-radius: 6px;
-  background: #fff;
+  background: #1F2D5A;
+  color: #fff;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: bold;
   line-height: 1.4;
 }
+.map-options > summary:hover {
+  background: #2b3f7d;
+}
 .map-options > summary:focus-visible {
-  outline: 3px solid #1b65a8;
-  outline-offset: 2px;
+  outline: 3px solid #DCBD23;
+  outline-offset: 3px;
 }
 .map-options[open] > summary {
   margin-bottom: 12px;
@@ -422,8 +469,16 @@ a { color: var(--accent); }
 }
 .map-options-content .borough-control select {
   max-width: 100%;
-  min-height: 40px;
+  min-height: 44px;
+  padding: 8px;
+  border: 2px solid #8794a5;
+  border-radius: 5px;
   font-size: 16px;
+  cursor: pointer;
+}
+.map-options-content .borough-control select:focus-visible {
+  outline: 3px solid #DCBD23;
+  outline-offset: 2px;
 }
 .installation-filter {
   border: 0;
@@ -437,11 +492,36 @@ a { color: var(--accent); }
 .installation-filter label {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 15px;
-  margin: 3px 0;
+  box-sizing: border-box;
+  gap: 10px;
+  min-height: 44px;
+  margin: 5px 0;
+  padding: 6px 10px;
+  border: 1px solid #b8c5d3;
+  border-radius: 6px;
+  background: #f6f9fc;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
 }
-.installation-filter input { margin: 0; }
+.installation-filter label:hover,
+.legend-toggle:hover {
+  border-color: #159aed;
+  background: #e7f2fa;
+}
+.installation-filter label:focus-within,
+.legend-toggle:focus-within {
+  outline: 3px solid #DCBD23;
+  outline-offset: 2px;
+}
+.installation-filter input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #1F2D5A;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 .installation-filter .filter-icon {
   width: 20px;
   text-align: center;
@@ -458,11 +538,31 @@ a { color: var(--accent); }
   box-shadow: none;
 }
 .legend-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  box-sizing: border-box;
+  gap: 8px;
+  min-height: 44px;
+  margin: 5px 0;
+  padding: 6px 8px;
+  border: 1px solid #b8c5d3;
+  border-radius: 6px;
+  background: #f6f9fc;
   cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
 }
-.legend-toggle input { margin: 0 6px 0 0; }
+.legend-toggle + br {
+  display: none;
+}
+.legend-toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #1F2D5A;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 
 /* on a narrow screen the panel goes below the map instead of squeezing it to nothing. */
 @media (max-width: 375px) {
