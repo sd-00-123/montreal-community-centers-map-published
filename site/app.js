@@ -888,7 +888,7 @@ const colours = {
   'Community Centers': '#800020',
   'Parks and gardens': '#32d515aa',
   'Sports and recreation': '#e27f39',
-  'Metro Stations': '#dda9df',
+  'Metro Stations': '#7B2CBF',
   'Transit Bus Lines': '#a6998c',
   ' Transit Bus Stops': '#82816f2d'
 };
