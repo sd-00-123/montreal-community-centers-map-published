@@ -23,7 +23,7 @@ const translations = {
     title: 'Montreal Community & Recreation Map for Older Adults',
     mapDescription: 'For older adults and their loved ones, this map helps locate community and recreation spaces across Montreal. Search by place, borough, or postal code, then select a marker for details.',
     howToHeading: 'How to use this map:',
-    howToInstructions: 'Search for a place, borough, or postal code; open “More map options” for filters and layers; select a marker to see details.',
+    howToInstructions: 'Search for a place, borough, or postal code; use the place-type checkboxes to filter results; open “More map options” for borough selection and optional layers; select a marker for details.',
     loadingMap: 'Loading map...',
     welcomeMessage: 'Hello there, I hope you enjoy using this map',
     mapRegionLabel: 'Montreal community and recreation map for older adults',
@@ -31,7 +31,8 @@ const translations = {
     zoomOut: 'Zoom out',
     resetView: 'Reset view',
     mapCategories: 'Map categories',
-    mapLayersAndLegend: 'Map layers and legend',
+    optionalMapLayers: 'Optional map layers',
+    mapLegend: 'Map legend',
     mapContributors: 'contributors',
     selectedMapLocation: 'Selected Map Location',
     lineLabel: 'Line',
@@ -86,7 +87,7 @@ const translations = {
     hoursTime: 'Time',
     switchToFrench: 'Switch to French',
     switchToEnglish: 'Switch to English',
-    boroughDensity: 'Community Centres Per Borough',
+    boroughDensity: 'Community centre density by borough',
     density100OrMore: '100 or more',
     density50To99: '50 to 99',
     density20To49: '20 to 49',
@@ -107,7 +108,7 @@ const translations = {
     title: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
     mapDescription: 'Cette carte aide les personnes aînées et leurs proches à trouver des lieux communautaires et de loisirs à Montréal. Recherchez un lieu, un arrondissement ou un code postal, puis sélectionnez un marqueur pour afficher ses détails.',
     howToHeading: 'Comment utiliser cette carte :',
-    howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; ouvrez « Plus d’options de carte » pour afficher les filtres et les couches; sélectionnez un marqueur pour voir les détails.',
+    howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; utilisez les cases à cocher pour filtrer les types de lieux; ouvrez « Plus d’options de carte » pour choisir un arrondissement et afficher les couches facultatives; sélectionnez un marqueur pour voir les détails.',
     loadingMap: 'Chargement de la carte...',
     welcomeMessage: 'Bonjour, j’espère que vous apprécierez cette carte',
     mapRegionLabel: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
@@ -115,7 +116,8 @@ const translations = {
     zoomOut: 'Dézoomer',
     resetView: 'Réinitialiser la vue',
     mapCategories: 'Catégories de la carte',
-    mapLayersAndLegend: 'Couches de la carte et légende',
+    optionalMapLayers: 'Couches de carte facultatives',
+    mapLegend: 'Légende de la carte',
     mapContributors: 'contributeurs',
     selectedMapLocation: 'Lieu sélectionné sur la carte',
     lineLabel: 'Ligne',
@@ -170,7 +172,7 @@ const translations = {
     hoursTime: 'Heure',
     switchToFrench: 'Passer au français',
     switchToEnglish: 'Passer à l’anglais',
-    boroughDensity: 'Centres communautaires par arrondissement',
+    boroughDensity: 'Densité des centres communautaires par arrondissement',
     density100OrMore: '100 ou plus',
     density50To99: '50 à 99',
     density20To49: '20 à 49',
@@ -1605,13 +1607,14 @@ fetch(dataRoot + 'mtl_bound.geojson')
 const LIMIT = Infinity;
 
 function renderMapLayerOptions() {
-  const container = document.getElementById('map-layer-options');
-  if (!container) {
-    throw new Error('Map layer options container was not found.');
+  const togglesContainer = document.getElementById('optional-map-layer-toggles');
+  const legendContainer = document.getElementById('map-layer-legend');
+  if (!togglesContainer || !legendContainer) {
+    throw new Error('Optional map layer controls or legend container was not found.');
   }
 
-  const div = document.createElement('div');
-  div.className = 'legend';
+  const toggles = document.createElement('div');
+  toggles.className = 'layer-toggle-list';
   const placeCategoryLabels = {
     'Community Centers': translate('community'),
     'Parks and gardens': translate('parks'),
@@ -1641,12 +1644,11 @@ function renderMapLayerOptions() {
     return '<i style="background:' + colourFor(row[0]) +
       '"></i>' + row[1];
   }).join('<br>');
-  const toggleRow = function (id, checked, symbol, label) {
-    return '<label class="legend-toggle">' +
+  const toggleRow = function (id, checked, label) {
+    return '<label class="layer-toggle">' +
       '<input type="checkbox" id="' + id + '"' +
       (checked ? ' checked' : '') + '>' +
-      symbol + label +
-      '</label>';
+      label + '</label>';
   };
   const transitLabels = currentLanguage === 'fr'
     ? {
@@ -1660,53 +1662,49 @@ function renderMapLayerOptions() {
       metro: 'Metro stations'
     };
 
-  div.innerHTML =
-    toggleRow(
-      'borough-density-toggle',
-      boroughDensityVisible,
-      '',
-      '<strong>' + translate('boroughDensity') + '</strong>'
-    ) + '<br>' +
-    densityItems +
-    '<br>' + toggleRow(
-      'metro-layer-toggle',
-      metroLayerVisible,
-      '<span class="legend-swatch" style="background:' +
-        colours['Metro Stations'] + '"></span>',
-      transitLabels.metro
-    ) + '<br>' + toggleRow(
-      'bus-lines-toggle',
-      busRoutesVisible,
-      '<span class="legend-line-swatch" style="background:' +
-        colours['Transit Bus Lines'] + '"></span>',
-      transitLabels.busLines
-    ) + '<br>' + toggleRow(
-      'bus-stops-toggle',
-      busStopsVisible,
-      '<span class="legend-swatch" style="background:' +
-        colours[' Transit Bus Stops'] + '"></span>',
-      transitLabels.busStops
-    ) +
-    '<br><strong>' + translate('mapCategories') + '</strong><br>' +
-    categoryItems;
-  div.querySelector('#borough-density-toggle').addEventListener('change', function (event) {
+  const transitLegendItems = [
+    '<span class="legend-swatch" style="background:' +
+      colours['Metro Stations'] + '"></span>' + transitLabels.metro,
+    '<span class="legend-line-swatch" style="background:' +
+      colours['Transit Bus Lines'] + '"></span>' + transitLabels.busLines,
+    '<span class="legend-swatch" style="background:' +
+      colours[' Transit Bus Stops'] + '"></span>' + transitLabels.busStops
+  ].join('<br>');
+
+  toggles.innerHTML = [
+    toggleRow('borough-density-toggle', boroughDensityVisible, translate('boroughDensity')),
+    toggleRow('metro-layer-toggle', metroLayerVisible, transitLabels.metro),
+    toggleRow('bus-lines-toggle', busRoutesVisible, transitLabels.busLines),
+    toggleRow('bus-stops-toggle', busStopsVisible, transitLabels.busStops)
+  ].join('');
+  toggles.querySelector('#borough-density-toggle').addEventListener('change', function (event) {
     boroughDensityVisible = event.target.checked;
     updateBoroughLayerVisibility();
   });
-  div.querySelector('#metro-layer-toggle').addEventListener('change', function (event) {
+  toggles.querySelector('#metro-layer-toggle').addEventListener('change', function (event) {
     metroLayerVisible = event.target.checked;
     updateMetroLayerVisibility();
   });
-  div.querySelector('#bus-lines-toggle').addEventListener('change', function (event) {
+  toggles.querySelector('#bus-lines-toggle').addEventListener('change', function (event) {
     busRoutesVisible = event.target.checked;
     updateBusRoutesLayerVisibility();
   });
-  div.querySelector('#bus-stops-toggle').addEventListener('change', function (event) {
+  toggles.querySelector('#bus-stops-toggle').addEventListener('change', function (event) {
     busStopsVisible = event.target.checked;
     updateBusStopsLayerVisibility();
   });
-  container.innerHTML = '';
-  container.appendChild(div);
+
+  const legend = document.createElement('div');
+  legend.className = 'legend';
+  legend.innerHTML =
+    '<strong>' + translate('boroughDensity') + '</strong><br>' +
+    densityItems +
+    '<br><strong>' + translate('mapCategories') + '</strong><br>' +
+    categoryItems + '<br>' + transitLegendItems;
+  togglesContainer.innerHTML = '';
+  togglesContainer.appendChild(toggles);
+  legendContainer.innerHTML = '';
+  legendContainer.appendChild(legend);
 }
 
 renderMapLayerOptions();
