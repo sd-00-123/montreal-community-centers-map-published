@@ -14,6 +14,7 @@ let zoomControl;
 let stopFeatures = [];
 let metroFeatures = [];
 let lastRecommendationPoint;
+let placeResultFeatures = [];
 let recommendationLayer = L.layerGroup().addTo(map);
 
 // MANAGEMENT: Add or edit user-facing text in both language objects.
@@ -23,7 +24,7 @@ const translations = {
     title: 'Montreal Community & Recreation Map for Older Adults',
     mapDescription: 'For older adults and their loved ones, this map helps locate community and recreation spaces across Montreal.',
     howToHeading: 'How to use this map:',
-    howToInstructions: 'Search by place, borough, or postal code. Choose a place type to narrow the results. Select a marker to see its details in Selected Place. Open “Boroughs and map layers” to focus on a borough, show transit or density information, or view the map legend.',
+    howToInstructions: 'Search by name, address, borough, or postal code, or narrow results with filters. Open Browse places to select a result, center the map, and see details in Selected Place. Open “Boroughs and map layers” to focus on a borough, show transit or density information, or view the map legend.',
     loadingMap: 'Loading map...',
     welcomeMessage: 'Hello there, I hope you enjoy using this map',
     mapRegionLabel: 'Montreal community and recreation map for older adults',
@@ -46,6 +47,11 @@ const translations = {
     weatherLoading: 'Weather will load in 3 seconds...',
     searchLabel: 'Search',
     searchPlaceholder: 'Search by name, borough, or postal code',
+    browsePlaces: 'Browse places',
+    placeResultsLabel: 'Matching places',
+    placeResultsHelp: 'Use the arrow keys to choose a place; press Enter or activate “Show on map”.',
+    showSelectedPlace: 'Show on map',
+    noPlaceResults: 'No matching places',
     searchAddressLoading: 'Looking up address...',
     searchAddressNotFound: 'Address not found',
     searchAddressError: 'Could not find that address',
@@ -112,7 +118,7 @@ const translations = {
     title: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
     mapDescription: 'Cette carte aide les personnes aînées et leurs proches à trouver des lieux communautaires et de loisirs à Montréal.',
     howToHeading: 'Comment utiliser cette carte :',
-    howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal. Choisissez un type de lieu pour réduire les résultats. Sélectionnez un marqueur pour afficher ses détails dans la section « Lieu sélectionné ». Ouvrez « Arrondissements et couches de carte » pour centrer la carte sur un arrondissement, afficher les données sur le transport ou la densité, ou consulter la légende.',
+    howToInstructions: 'Recherchez par nom, adresse, arrondissement ou code postal, ou réduisez les résultats à l’aide des filtres. Ouvrez « Parcourir les lieux » pour choisir un résultat, centrer la carte et afficher les détails dans « Lieu sélectionné ». Ouvrez « Arrondissements et couches de carte » pour centrer la carte sur un arrondissement, afficher les données sur le transport ou la densité, ou consulter la légende.',
     loadingMap: 'Chargement de la carte...',
     welcomeMessage: 'Bonjour, j’espère que vous apprécierez cette carte',
     mapRegionLabel: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
@@ -134,6 +140,11 @@ const translations = {
     pressEnterToZoom: 'Appuyez sur Entrée pour zoomer sur ce code postal',
     searchLabel: 'Rechercher',
     searchPlaceholder: 'Rechercher par nom, arrondissement ou code postal',
+    browsePlaces: 'Parcourir les lieux',
+    placeResultsLabel: 'Lieux correspondants',
+    placeResultsHelp: 'Utilisez les flèches pour choisir un lieu, puis appuyez sur Entrée ou activez « Afficher sur la carte ».',
+    showSelectedPlace: 'Afficher sur la carte',
+    noPlaceResults: 'Aucun lieu correspondant',
     searchAddressLoading: 'Recherche de l’adresse...',
     searchAddressNotFound: 'Adresse introuvable',
     searchAddressError: 'Impossible de trouver cette adresse',
@@ -1317,16 +1328,66 @@ function updatePlaceCount() {
     const checkbox = document.querySelector('[data-category="' + category + '"]');
     return checkbox && checkbox.checked;
   });
-  const shown = placesData.features.filter(function (feature) {
+  const visibleFeatures = placesData.features.filter(function (feature) {
     return visibleCategories.indexOf(feature.properties.types) !== -1 &&
       featureMatchesSearch(feature) &&
       featureBelongsToBorough(feature, selectedBorough);
-  }).length;
+  });
+  updatePlaceResults(visibleFeatures);
 
-  count.textContent = shown === 0 && placeSearchTerm
+  count.textContent = visibleFeatures.length === 0 && placeSearchTerm
     ? translate('noMatch')
-    : shown + ' ' + (currentLanguage === 'fr' ? 'sur ' : 'of ') +
+    : visibleFeatures.length + ' ' + (currentLanguage === 'fr' ? 'sur ' : 'of ') +
       placesData.features.length + ' ' + translate('placesShown');
+}
+
+function updatePlaceResults(features) {
+  const select = document.getElementById('place-results');
+  const showButton = document.getElementById('place-results-show');
+  if (!select || !showButton || !placesData) {
+    return;
+  }
+
+  const previousFeature = placeResultFeatures[Number(select.value)] || null;
+  placeResultFeatures = features;
+  select.innerHTML = '';
+  features.forEach(function (feature, index) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    const properties = feature.properties;
+    const name = properties.titre_lieu || translate('notAvailable');
+    option.textContent = properties.arrondissements
+      ? name + ' — ' + properties.arrondissements
+      : name;
+    select.appendChild(option);
+  });
+
+  if (!features.length) {
+    const option = document.createElement('option');
+    option.textContent = translate('noPlaceResults');
+    option.disabled = true;
+    select.appendChild(option);
+    select.disabled = true;
+    showButton.disabled = true;
+    return;
+  }
+
+  select.disabled = false;
+  const previousIndex = features.indexOf(previousFeature);
+  select.selectedIndex = previousIndex === -1 ? 0 : previousIndex;
+  showButton.disabled = false;
+}
+
+function showSelectedPlaceResult() {
+  const select = document.getElementById('place-results');
+  if (!select || !placesData) {
+    return;
+  }
+
+  const feature = placeResultFeatures[Number(select.value)];
+  if (feature) {
+    focusPlaceFeature(feature);
+  }
 }
 
 function showPlaceDetailsPrompt() {
@@ -2048,12 +2109,15 @@ fetch(dataRoot + 'mtl_places_clean_output.geojson')
     }
 
     const placeSearch = document.getElementById('place-search');
+    const placeResults = document.getElementById('place-results');
+    const showPlaceResult = document.getElementById('place-results-show');
     placeSearch.addEventListener('input', function (event) {
       const value = event.target.value.trim();
       updateSearchSuggestions(value);
       if (isPostalCode(value)) {
         placeSearchTerm = '';
         renderPlaceLayers();
+        updatePlaceCount();
         document.getElementById('place-count').textContent =
           translate('pressEnterToZoom');
         return;
@@ -2062,6 +2126,13 @@ fetch(dataRoot + 'mtl_places_clean_output.geojson')
       placeSearchTerm = norm(value);
       renderPlaceLayers();
       updatePlaceCount();
+    });
+    showPlaceResult.addEventListener('click', showSelectedPlaceResult);
+    placeResults.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !showPlaceResult.disabled) {
+        event.preventDefault();
+        showSelectedPlaceResult();
+      }
     });
     placeSearch.addEventListener('keydown', function (event) {
       if (event.key !== 'Enter') {

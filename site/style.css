@@ -424,6 +424,42 @@ h2 { font-size: 20px; margin-top: 28px; }
   font-size: 15px;
   margin: 4px 0 0;
 }
+.place-results-disclosure {
+  margin-top: 8px;
+}
+.place-results-disclosure > summary {
+  box-sizing: border-box;
+  cursor: pointer;
+  font-weight: bold;
+  min-height: 44px;
+  padding: 4px 0;
+}
+.place-results-disclosure > summary:focus-visible,
+#place-results:focus-visible,
+#place-results-show:focus-visible {
+  outline: 3px solid #DCBD23;
+  outline-offset: 2px;
+}
+.place-results-disclosure label {
+  display: block;
+  font-weight: bold;
+  margin: 6px 0 4px;
+}
+#place-results {
+  box-sizing: border-box;
+  font-size: 16px;
+  max-width: 100%;
+  width: 100%;
+}
+#place-results-help {
+  font-size: 14px;
+  margin: 6px 0;
+}
+#place-results-show {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 12px;
+}
 .place-details {
   background: #f8fafc;
   border: 1px solid #d8dce8;
