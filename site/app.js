@@ -2,13 +2,15 @@
 
 // Create the map inside the HTML element with id="map".
 // preferCanvas improves performance when many point features are displayed.
-const map = L.map('map', { preferCanvas: true }).setView([45.45, -73.7], 10.45);
+const map = L.map('map', { preferCanvas: true, zoomControl: false }).setView([45.45, -73.7], 10.45);
 
 // Support both the current root deployment and the legacy /site/ URL.
 const dataRoot = window.location.pathname.includes('/site/') ? '../' : './';
 const GOOGLE_MAPS_URL = 'https://www.google.com/maps/@45.5409057,-73.7217907,11z?entry=ttu&g_ep=EgoyMDI2MTExMC4wIKXMDSoASAFQAw%3D%3D';
 let dataLoadError = false;
 let currentLanguage = 'en';
+let streets;
+let zoomControl;
 let stopFeatures = [];
 let metroFeatures = [];
 let lastRecommendationPoint;
@@ -22,6 +24,23 @@ const translations = {
     mapDescription: 'Use the map controls to zoom and move around the map. Select a point or route to view more details. Use the map to identify the location of recreation and community centers and plan transit to these locations accordingly.',
     howToHeading: 'How to use this map:',
     howToInstructions: 'Search for a place, borough, or postal code; use the checkboxes to filter place types; select a marker to see details.',
+    loadingMap: 'Loading map...',
+    welcomeMessage: 'Hello there, I hope you enjoy using this map',
+    mapRegionLabel: 'Map of elderly community and recreation centers',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    resetView: 'Reset view',
+    mapCategories: 'Map categories',
+    mapContributors: 'contributors',
+    selectedMapLocation: 'Selected Map Location',
+    lineLabel: 'Line',
+    wheelchairAccess: 'Wheelchair access',
+    shapeLabel: 'Shape',
+    postalLookupLoading: 'Looking up postal code...',
+    postalCodeNotFound: 'Postal code not found',
+    postalCodeError: 'Could not find postal code',
+    mapCenteredOn: 'Map centered on ',
+    pressEnterToZoom: 'Press Enter to zoom to this postal code',
     searchLabel: 'Search',
     searchPlaceholder: 'Search by name, borough, or postal code',
     searchAddressLoading: 'Looking up address...',
@@ -37,7 +56,6 @@ const translations = {
     parks: 'Parks and gardens',
     sports: 'Sports and recreation',
     community: 'Community centres',
-    //loadingMap: 'Loading map...',
     noMatch: 'No Match',
     placesShown: 'places shown',
     hours: 'Hours of Service',
@@ -66,7 +84,12 @@ const translations = {
     hoursTime: 'Time',
     switchToFrench: 'Switch to French',
     switchToEnglish: 'Switch to English',
-    boroughDensity: 'Community Centres Per Borough'
+    boroughDensity: 'Community Centres Per Borough',
+    density100OrMore: '100 or more',
+    density50To99: '50 to 99',
+    density20To49: '20 to 49',
+    density1To19: '1 to 19',
+    densityNone: 'None'
     ,
     nearestOptions: 'Nearest Options',
     busStop: 'Bus stop',
@@ -83,6 +106,23 @@ const translations = {
     mapDescription: 'Utilisez les commandes de la carte pour zoomer et vous déplacer. Sélectionnez un point ou un trajet pour voir plus de détails. Utilisez la carte pour trouver les centres de loisirs et communautaires et planifier votre trajet.',
     howToHeading: 'Comment utiliser cette carte :',
     howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; utilisez les cases à cocher pour filtrer les types de lieux; sélectionnez un marqueur pour voir les détails.',
+    loadingMap: 'Chargement de la carte...',
+    welcomeMessage: 'Bonjour, j’espère que vous apprécierez cette carte',
+    mapRegionLabel: 'Carte des centres communautaires et de loisirs pour personnes âgées',
+    zoomIn: 'Zoomer',
+    zoomOut: 'Dézoomer',
+    resetView: 'Réinitialiser la vue',
+    mapCategories: 'Catégories de la carte',
+    mapContributors: 'contributeurs',
+    selectedMapLocation: 'Lieu sélectionné sur la carte',
+    lineLabel: 'Ligne',
+    wheelchairAccess: 'Accès en fauteuil roulant',
+    shapeLabel: 'Tracé',
+    postalLookupLoading: 'Recherche du code postal...',
+    postalCodeNotFound: 'Code postal introuvable',
+    postalCodeError: 'Impossible de trouver le code postal',
+    mapCenteredOn: 'Carte centrée sur ',
+    pressEnterToZoom: 'Appuyez sur Entrée pour zoomer sur ce code postal',
     searchLabel: 'Rechercher',
     searchPlaceholder: 'Rechercher par nom, arrondissement ou code postal',
     searchAddressLoading: 'Recherche de l’adresse...',
@@ -98,7 +138,6 @@ const translations = {
     parks: 'Parcs et jardins',
     sports: 'Sports et loisirs',
     community: 'Centres communautaires',
-    //loadingMap: 'Chargement de la carte...',
     noMatch: 'Aucun résultat',
     placesShown: 'lieux affichés',
     hours: 'Heures de service',
@@ -127,7 +166,12 @@ const translations = {
     hoursTime: 'Heure',
     switchToFrench: 'Passer au français',
     switchToEnglish: 'Passer à l’anglais',
-    boroughDensity: 'Centres Communautaires Par Arrondissement'
+    boroughDensity: 'Centres communautaires par arrondissement',
+    density100OrMore: '100 ou plus',
+    density50To99: '50 à 99',
+    density20To49: '20 à 49',
+    density1To19: '1 à 19',
+    densityNone: 'Aucun'
     ,
     nearestOptions: 'Options d’urgence les plus proches',
     busStop: 'Arrêt d’autobus',
@@ -140,6 +184,27 @@ const translations = {
     googleMapsButton: 'Obtenir l’itinéraire'
   }
 };
+
+let mapStatusMessages = {
+  en: translations.en.loadingMap,
+  fr: translations.fr.loadingMap
+};
+
+function renderMapStatus() {
+  const status = document.getElementById('status');
+  if (status) {
+    status.textContent = mapStatusMessages[currentLanguage];
+  }
+}
+
+function setMapStatus(english, french) {
+  mapStatusMessages = { en: english, fr: french };
+  renderMapStatus();
+}
+
+function appendMapStatus(english, french) {
+  setMapStatus(mapStatusMessages.en + english, mapStatusMessages.fr + french);
+}
 
 function escapeHtml(value) {
     return String(value)
@@ -344,6 +409,35 @@ function translate(key) {
   return translations[currentLanguage][key] || translations.en[key] || key;
 }
 
+function updateZoomControl() {
+  if (zoomControl) {
+    map.removeControl(zoomControl);
+  }
+  zoomControl = L.control.zoom({
+    zoomInTitle: translate('zoomIn'),
+    zoomOutTitle: translate('zoomOut')
+  }).addTo(map);
+}
+
+function mapAttribution() {
+  return '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' +
+    translate('mapContributors');
+}
+
+function updateMapAttribution() {
+  if (!streets) {
+    return;
+  }
+
+  const previousAttribution = streets.options.attribution;
+  const nextAttribution = mapAttribution();
+  if (previousAttribution !== nextAttribution) {
+    map.attributionControl.removeAttribution(previousAttribution);
+    streets.options.attribution = nextAttribution;
+    map.attributionControl.addAttribution(nextAttribution);
+  }
+}
+
 const placeValueTranslations = {
   'Arts, culture and community': 'Arts, culture et communauté',
   'Parks and gardens': 'Parcs et jardins',
@@ -392,6 +486,10 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-placeholder]').forEach(function (element) {
     element.placeholder = translate(element.dataset.i18nPlaceholder);
   });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(function (element) {
+    element.setAttribute('aria-label', translate(element.dataset.i18nAriaLabel));
+  });
+  renderMapStatus();
 
   const button = document.getElementById('language-toggle');
   if (button) {
@@ -417,6 +515,9 @@ function setupLanguageToggle() {
     weatherPopup = null;
     weatherLoadingPopup = null;
     applyLanguage();
+    updateZoomControl();
+    updateMapAttribution();
+    document.dispatchEvent(new Event('maplanguagechange'));
     renderPlaceLayers();
     updatePlaceCount();
     if (selectedPlaceFeature) {
@@ -429,6 +530,7 @@ function setupLanguageToggle() {
     legend.addTo(map);
   });
   applyLanguage();
+  updateZoomControl();
 }
 
 setupLanguageToggle();
@@ -438,19 +540,20 @@ function showDataLoadError(dataFile) {
   dataLoadError = true;
 
   if (status) {
-    status.textContent = currentLanguage === 'fr'
-      ? 'Le fichier de données ' + dataFile +
+    setMapStatus(
+      'The map data file ' + dataFile +
+        ' did not load because the requested URL is blocked or unavailable.',
+      'Le fichier de données ' + dataFile +
         ' n’a pas été chargé, car l’URL demandée est bloquée ou indisponible.'
-      : 'The map data file ' + dataFile +
-        ' did not load because the requested URL is blocked or unavailable.';
+    );
     status.classList.add('status-error');
   }
 }
 
 // Add OpenStreetMap as the background tile layer.
-const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 15,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  attribution: mapAttribution()
 });
 
 streets.addTo(map);
@@ -669,7 +772,7 @@ function showWeatherPopup(latlng, placeName) {
   }
 
   const place = {
-    name: placeName || 'Selected Map Location',
+    name: placeName || translate('selectedMapLocation'),
     lat: latlng.lat,
     lon: latlng.lng
   };
@@ -752,7 +855,7 @@ function bindWeatherToLayer(layer, placeName) {
 
 // Show current weather for any location the reader clicks on the map.
 map.on('click', function (event) {
-  showWeatherPopup(event.latlng, 'Selected Map Location');
+  showWeatherPopup(event.latlng, translate('selectedMapLocation'));
   updateNearestRecommendations(event.latlng);
 });
 
@@ -771,7 +874,6 @@ let selectedPlaceFeature = null;
 
 // Update the page with a small JavaScript demonstration.
 const center = document.getElementById('center');
-center.textContent = 'Hello there, I hope you enjoy using this map';
 center.style.background = '#c9c8c5';
 
 // MANAGEMENT: Change the marker color for each place data layer here.
@@ -908,7 +1010,7 @@ function findPostalCode(value) {
   const count = document.getElementById('place-count');
 
   if (count) {
-    count.textContent = 'Looking up postal code...';
+    count.textContent = translate('postalLookupLoading');
   }
 
   fetch(url)
@@ -922,7 +1024,7 @@ function findPostalCode(value) {
     .then(function (results) {
       if (!results.length) {
         if (count) {
-          count.textContent = 'Postal code not found';
+          count.textContent = translate('postalCodeNotFound');
         }
         return;
       }
@@ -930,12 +1032,12 @@ function findPostalCode(value) {
       const location = results[0];
       map.setView([Number(location.lat), Number(location.lon)], 14);
       if (count) {
-        count.textContent = 'Map centered on ' + value.trim().toUpperCase();
+        count.textContent = translate('mapCenteredOn') + value.trim().toUpperCase();
       }
     })
     .catch(function (error) {
       if (count) {
-        count.textContent = 'Could not find postal code';
+        count.textContent = translate('postalCodeError');
       }
       console.error('Postal code lookup error:', error);
     });
@@ -1140,7 +1242,7 @@ function findMapLocation(value) {
       const location = results[0];
       map.setView([Number(location.lat), Number(location.lon)], 16);
       if (count) {
-        count.textContent = 'Map centered on ' + value.trim();
+        count.textContent = translate('mapCenteredOn') + value.trim();
       }
     })
     .catch(function (error) {
@@ -1489,9 +1591,7 @@ const legend = L.control({ position: 'bottomright' });
 legend.onAdd = function () {
   const div = L.DomUtil.create('div', 'legend');
   const categoryLabels = {
-    'Community Centers': currentLanguage === 'fr'
-      ? 'Centres communautaires'
-      : 'Community Centers',
+    'Community Centers': translate('community'),
     'Parks and gardens': translate('parks'),
     'Sports and recreation': translate('sports'),
     'Transit Bus Lines': currentLanguage === 'fr' ? 'Lignes d’autobus' : 'Transit Bus Lines',
@@ -1504,11 +1604,11 @@ legend.onAdd = function () {
     return '<span style="background:' + colours[k] + '"></span>' + categoryLabels[k];
   }).join('<br>');
   const densityRows = [
-    [100, '100 or more'],
-    [50, '50 to 99'],
-    [20, '20 to 49'],
-    [1, '1 to 19'],
-    [0, 'None']
+    [100, translate('density100OrMore')],
+    [50, translate('density50To99')],
+    [20, translate('density20To49')],
+    [1, translate('density1To19')],
+    [0, translate('densityNone')]
   ];
   const densityItems = densityRows.map(function (row) {
     return '<i style="background:' + colourFor(row[0]) +
@@ -1519,9 +1619,7 @@ legend.onAdd = function () {
     '<label class="legend-toggle">' +
     '<input type="checkbox" id="borough-density-toggle"' +
     (boroughDensityVisible ? ' checked' : '') + '>' +
-    '<strong>' + (currentLanguage === 'fr'
-      ? 'Centres communautaires par arrondissement'
-      : 'Community Centres Per Borough') + '</strong>' +
+    '<strong>' + translate('boroughDensity') + '</strong>' +
     '</label><br>' +
     densityItems +
     '<br><label class="legend-toggle">' +
@@ -1530,7 +1628,7 @@ legend.onAdd = function () {
     '<span style="background:' + colours['Metro Stations'] + '"></span>' +
     (currentLanguage === 'fr' ? 'Stations de métro' : 'Metro Stations') +
     '</label>' +
-    '<br><strong>' + (currentLanguage === 'fr' ? 'Catégories de la carte' : 'Map categories') + '</strong><br>' +
+    '<br><strong>' + translate('mapCategories') + '</strong><br>' +
     categoryItems;
   L.DomEvent.disableClickPropagation(div);
   div.querySelector('#borough-density-toggle').addEventListener('change', function (event) {
@@ -1655,8 +1753,9 @@ Promise.all([
         layer.bindPopup(
           '<strong>' + escapeHtml(properties.station || translate('metroStation')) + '</strong><br>' +
           translate('metroStation') + '<br>' +
-          'Line: ' + escapeHtml(properties.line || translate('notAvailable')) + '<br>' +
-          'Wheelchair access: ' +
+          translate('lineLabel') + ': ' +
+          escapeHtml(properties.line || translate('notAvailable')) + '<br>' +
+          translate('wheelchairAccess') + ': ' +
           escapeHtml(properties.wheelchair_access || translate('notAvailable')),
           { closeButton: true }
         );
@@ -1666,9 +1765,12 @@ Promise.all([
 
     // Report how many features were displayed.
     if (!dataLoadError) {
-      document.getElementById('status').textContent =
+      setMapStatus(
         shown.features.length + ' of ' + stopsData.features.length +
-        ' stops and ' + metroFeatures.length + ' metro stations shown';
+          ' stops and ' + metroFeatures.length + ' metro stations shown',
+        shown.features.length + ' sur ' + stopsData.features.length +
+          ' arrêts et ' + metroFeatures.length + ' stations de métro affichés'
+      );
     }
 
     // DATA LAYER: Build transit route lines from the shapes.csv point data.
@@ -1720,7 +1822,7 @@ Promise.all([
       onEachFeature: function (feature, layer) {
         bindWeatherToLayer(layer, 'selected transit route');
         layer.bindPopup(
-          '<strong>Shape: ' +
+          '<strong>' + translate('shapeLabel') + ': ' +
           feature.properties.shape_id +
           '</strong>',
           { closeButton: true }
@@ -1731,8 +1833,10 @@ Promise.all([
     shapesLayer.addTo(map);
 
     if (!dataLoadError) {
-      document.getElementById('status').textContent +=
-        '\n' + lineFeatures.length + ' transit shapes displayed';
+      appendMapStatus(
+        '\n' + lineFeatures.length + ' transit shapes displayed',
+        '\n' + lineFeatures.length + ' tracés d’autobus affichés'
+      );
     }
   })
   .catch(function (err) {
@@ -1791,8 +1895,10 @@ fetch(dataRoot + 'mtl_places_clean_output.geojson')
     updatePlaceCount();
 
     if (!dataLoadError) {
-      document.getElementById('status').textContent =
-        placesData.features.length + ' of ' + data.features.length + ' places shown';
+      setMapStatus(
+        placesData.features.length + ' of ' + data.features.length + ' places shown',
+        placesData.features.length + ' lieux sur ' + data.features.length + ' affichés'
+      );
     }
 
     const placeSearch = document.getElementById('place-search');
@@ -1803,7 +1909,7 @@ fetch(dataRoot + 'mtl_places_clean_output.geojson')
         placeSearchTerm = '';
         renderPlaceLayers();
         document.getElementById('place-count').textContent =
-          'Press Enter to zoom to this postal code';
+          translate('pressEnterToZoom');
         return;
       }
 

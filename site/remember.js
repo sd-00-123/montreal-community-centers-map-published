@@ -38,6 +38,40 @@ function geog464Save(key, value) {
   catch (e) { return false; }   // some private windows block storage
 }
 
+const REMEMBER_TEXT = {
+  en: {
+    resetView: "Reset view",
+    progress: "Progress",
+    myPlaces: "My places",
+    visited: "visited",
+    saved: "saved",
+    emptyList: "Open a place and press Save to add it here",
+    visitedUndo: "Visited (undo)",
+    markVisited: "Mark as visited",
+    savedRemove: "Saved (remove)",
+    saveTo: "Save to ",
+    notSaved: "This browser would not save it (private window?)"
+  },
+  fr: {
+    resetView: "Réinitialiser la vue",
+    progress: "Progression",
+    myPlaces: "Mes lieux",
+    visited: "visités",
+    saved: "enregistrés",
+    emptyList: "Ouvrez un lieu et appuyez sur Enregistrer pour l’ajouter ici",
+    visitedUndo: "Visité (annuler)",
+    markVisited: "Marquer comme visité",
+    savedRemove: "Enregistré (retirer)",
+    saveTo: "Enregistrer dans ",
+    notSaved: "Ce navigateur n’a pas pu enregistrer (fenêtre privée ?)"
+  }
+};
+
+function rememberText(key) {
+  const language = document.documentElement.lang === "fr" ? "fr" : "en";
+  return REMEMBER_TEXT[language][key] || REMEMBER_TEXT.en[key] || key;
+}
+
 // ---------- 1. A saved view ----------
 function rememberView(map) {
   const key = geog464StorageKey("view");
@@ -53,7 +87,10 @@ function rememberView(map) {
   const Reset = L.Control.extend({
     onAdd() {
       const b = L.DomUtil.create("button", "geog464-reset");
-      b.type = "button"; b.textContent = "Reset view";
+      b.type = "button";
+      const updateLabel = () => { b.textContent = rememberText("resetView"); };
+      updateLabel();
+      document.addEventListener("maplanguagechange", updateLabel);
       b.style.cssText = "background:#fff;border:2px solid rgba(0,0,0,.25);border-radius:6px;padding:6px 10px;font:14px Arial,sans-serif;cursor:pointer";
       L.DomEvent.disableClickPropagation(b);
       b.addEventListener("click", () => map.setView(home.center, home.zoom));
@@ -103,12 +140,16 @@ function rememberMarks(map, layer, options) {
   function drawPanel() {
     panel.textContent = "";
     const h = document.createElement("strong");
-    h.textContent = o.title || (progress ? "Progress" : "My places");
+    h.textContent = o.title || (progress ? rememberText("progress") : rememberText("myPlaces"));
     const status = document.createElement("div");
     status.setAttribute("role", "status");
     status.style.margin = "4px 0";
-    status.textContent = progress ? (marked.length + " of " + total + " visited")
-                                  : (marked.length ? marked.length + " saved" : "Open a place and press Save to add it here");
+    status.textContent = progress
+      ? (marked.length + (document.documentElement.lang === "fr" ? " sur " : " of ") +
+        total + " " + rememberText("visited"))
+      : (marked.length
+        ? marked.length + " " + rememberText("saved")
+        : rememberText("emptyList"));
     const ul = document.createElement("ul");
     ul.style.cssText = "margin:0;padding-left:18px";
     for (const id of marked) {
@@ -131,7 +172,7 @@ function rememberMarks(map, layer, options) {
   function toggle(id) {
     const before = marked;
     marked = marked.includes(id) ? marked.filter((x) => x !== id) : marked.concat([id]);
-    if (!geog464Save(key, marked)) { marked = before; alertBox("This browser would not save it (private window?)"); }
+    if (!geog464Save(key, marked)) { marked = before; alertBox(rememberText("notSaved")); }
     drawPanel();
   }
 
@@ -150,13 +191,16 @@ function rememberMarks(map, layer, options) {
     btn.type = "button"; btn.className = "geog464-mark-btn"; btn.style.cssText = "display:block;margin-top:6px;cursor:pointer";
     const set = () => {
       const on = marked.includes(String(id));
-      btn.textContent = progress ? (on ? "Visited (undo)" : "Mark as visited") : (on ? "Saved (remove)" : "Save to " + (o.title || "My places"));
+      btn.textContent = progress
+        ? (on ? rememberText("visitedUndo") : rememberText("markVisited"))
+        : (on ? rememberText("savedRemove") : rememberText("saveTo") + (o.title || rememberText("myPlaces")));
     };
     btn.addEventListener("click", () => { toggle(String(id)); set(); });
     set();
     content.append(btn);   // (no popup.update(): that would redraw the popup and remove the button)
   });
 
+  document.addEventListener("maplanguagechange", drawPanel);
   drawPanel();
   return { get marked() { return marked.slice(); }, total };   // handy for testing
 }
