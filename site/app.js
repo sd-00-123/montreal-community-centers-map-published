@@ -20,6 +20,8 @@ const translations = {
   en: {
     title: 'Montreal Elderly Community and Recreation Centers / Places',
     mapDescription: 'Use the map controls to zoom and move around the map. Select a point or route to view more details. Use the map to identify the location of recreation and community centers and plan transit to these locations accordingly.',
+    howToHeading: 'How to use this map:',
+    howToInstructions: 'Search for a place, borough, or postal code; use the checkboxes to filter place types; select a marker to see details.',
     searchLabel: 'Search',
     searchPlaceholder: 'Search by name, borough, or postal code',
     searchAddressLoading: 'Looking up address...',
@@ -80,6 +82,8 @@ const translations = {
   fr: {
     title: 'Centres communautaires et de loisirs pour personnes âgées de Montréal / Lieux',
     mapDescription: 'Utilisez les commandes de la carte pour zoomer et vous déplacer. Sélectionnez un point ou un trajet pour voir plus de détails. Utilisez la carte pour trouver les centres de loisirs et communautaires et planifier votre trajet.',
+    howToHeading: 'Comment utiliser cette carte :',
+    howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; utilisez les cases à cocher pour filtrer les types de lieux; sélectionnez un marqueur pour voir les détails.',
     searchLabel: 'Rechercher',
     searchPlaceholder: 'Rechercher par nom, arrondissement ou code postal',
     searchAddressLoading: 'Recherche de l’adresse...',

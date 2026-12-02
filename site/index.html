@@ -24,12 +24,10 @@
          Use the map controls to zoom and move around the map.
         Select a point or route to view more details. Use the map to identify the location of
         recreation and community centers and plan transit to these locations accordingly.
-
-        <b>How to use this map:</b>
-        1. Search for a place, borough, or postal code—or choose a borough from the menu.
-        2. Use the checkboxes to show or hide types of places.
-        3. Click or tap a marker on the map to see information about that place.
-
+      </p>
+      <p id="map-instructions">
+        <strong data-i18n="howToHeading">How to use this map:</strong>
+        <span data-i18n="howToInstructions">Search for a place, borough, or postal code; use the checkboxes to filter place types; select a marker to see details.</span>
       </p>
       <div class="search-control">
         <label for="place-search" data-i18n="searchLabel">Search</label>
@@ -97,7 +95,7 @@
   <script src="vendor/leaflet/leaflet.js"></script>
     <script src="vendor/markercluster/leaflet.markercluster.js"></script>
     <!-- MANAGEMENT: Update the version query when app.js changes. -->
-    <script src="app.js?v=metro-toggle-20261113"></script>
+    <script src="app.js?v=map-instructions-20261201"></script>
 </body>
       <script src="remember.js"></script>
 <script>rememberView(map);</script>
