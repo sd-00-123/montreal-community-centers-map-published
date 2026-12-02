@@ -33,7 +33,7 @@ Thought the semster we have learned to code alogngside AI. I found that use AI a
 
 git status
 git add README_final.md
-git commit -m "html update"
+git commit -m "update"
 git push
 
 git status
