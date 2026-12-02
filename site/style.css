@@ -266,7 +266,12 @@ h1, h2 { color: var(--accent); }
 h1, h2 { color: var(--accent); line-height: 1.2; }
 h1 { font-size: 30px; margin-top: 0; }
 h2 { font-size: 20px; margin-top: 28px; }
-.lede { font-size: 19px; }
+.lede {
+  color: #334155;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.6;
+}
 #status { color: var(--muted); font-size: 15px; }
 .visually-hidden {
   position: absolute;
