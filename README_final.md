@@ -11,13 +11,13 @@ AI Disclosure
 --------------------------------
 
 git status
-git add README_A3Updated.md
-git commit -m "lab 10 Update"
+git add README_final.md
+git commit -m "html update"
 git push
 
 git status
-git add site/app.js
-git commit -m "update max zoom"
+git add site/index.html
+git commit -m "update"
 git push
 
 
