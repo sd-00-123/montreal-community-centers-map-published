@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css">
   <!-- MANAGEMENT: Update the version query when style.css changes so browsers reload it. -->
-  <link rel="stylesheet" href="style.css?v=description-emphasis-20261202">
+  <link rel="stylesheet" href="style.css?v=optional-layers-20261202">
 </head>
 <body>
   <!-- MANAGEMENT: Translation control. The click behavior is wired in app.js. -->
@@ -45,6 +45,23 @@
            then use the same category name in app.js placeCategories. -->
       <section class="filter-panel" aria-labelledby="filter-heading">
         <h2 id="filter-heading" data-i18n="filterHeading">Map filters</h2>
+        <fieldset class="installation-filter">
+          <legend data-i18n="installationType">Installation type</legend>
+          <label>
+            <input type="checkbox" data-category="Parks and gardens">
+            <span class="filter-icon" aria-hidden="true">🌳</span>
+            <span data-i18n="parks">Parks and gardens</span>
+          </label>
+          <label>
+            <input type="checkbox" data-category="Sports and recreation">
+            <span class="filter-icon" aria-hidden="true">⚽</span>
+            <span data-i18n="sports">Sports and recreation</span>
+          </label>
+          <label>
+            <input type="checkbox" data-category="Arts, culture and community" checked>
+            <span data-i18n="community">Community centres</span>
+          </label>
+        </fieldset>
         <details class="map-options" id="map-options">
           <summary data-i18n="moreMapOptions">More map options</summary>
           <div class="map-options-content">
@@ -54,28 +71,15 @@
                 <option value="" data-i18n="allBoroughs">All boroughs</option>
               </select>
             </div>
-            <fieldset class="installation-filter">
-              <legend data-i18n="installationType">Installation type</legend>
-              <label>
-                <input type="checkbox" data-category="Parks and gardens">
-                <span class="filter-icon" aria-hidden="true">🌳</span>
-                <span data-i18n="parks">Parks and gardens</span>
-              </label>
-              <label>
-                <input type="checkbox" data-category="Sports and recreation">
-                <span class="filter-icon" aria-hidden="true">⚽</span>
-                <span data-i18n="sports">Sports and recreation</span>
-              </label>
-              <label>
-                <input type="checkbox" data-category="Arts, culture and community" checked>
-                <span data-i18n="community">Community centres</span>
-              </label>
-            </fieldset>
             <section class="map-layer-options" aria-labelledby="layer-options-heading">
-              <h3 id="layer-options-heading" data-i18n="mapLayersAndLegend">
-                Layer controls and legend
+              <h3 id="layer-options-heading" data-i18n="optionalMapLayers">
+                Optional map layers
               </h3>
-              <div id="map-layer-options"></div>
+              <div id="optional-map-layer-toggles"></div>
+            </section>
+            <section class="map-layer-legend" aria-labelledby="map-legend-heading">
+              <h3 id="map-legend-heading" data-i18n="mapLegend">Map legend</h3>
+              <div id="map-layer-legend"></div>
             </section>
           </div>
         </details>
@@ -103,7 +107,7 @@
   <script src="vendor/leaflet/leaflet.js"></script>
     <script src="vendor/markercluster/leaflet.markercluster.js"></script>
     <!-- MANAGEMENT: Update the version query when app.js changes. -->
-    <script src="app.js?v=map-title-description-20261202"></script>
+    <script src="app.js?v=optional-layers-20261202"></script>
 </body>
       <script src="remember.js?v=map-ui-20261201"></script>
 <script>rememberView(map);</script>
