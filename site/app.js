@@ -2,7 +2,7 @@
 
 // Create the map inside the HTML element with id="map".
 // preferCanvas improves performance when many point features are displayed.
-const map = L.map('map', { preferCanvas: true, zoomControl: false }).setView([45.45, -73.7], 10.45);
+const map = L.map('map', { preferCanvas: true, zoomControl: false }).setView([45.45, -78.7], 12.50);
 
 // Support both the current root deployment and the legacy /site/ URL.
 const dataRoot = window.location.pathname.includes('/site/') ? '../' : './';
