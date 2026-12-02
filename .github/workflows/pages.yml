@@ -31,7 +31,8 @@ jobs:
           cp site/index.html site/app.js site/style.css site/memory.js site/remember.js dist/
           cp -r site/vendor dist/
           cp mtl_bound.geojson stops_clean_output.geojson \
-            mtl_places_clean_output.geojson shapes.csv dist/
+            mtl_places_clean_output.geojson shapes.csv \
+            place_translations_fr.json dist/
           mkdir -p dist/MetroStops
           cp MetroStops/MetroStops.geojson dist/MetroStops/
           mkdir -p dist/site
