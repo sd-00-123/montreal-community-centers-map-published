@@ -102,7 +102,8 @@ const translations = {
     distance: 'Distance',
     nearestButton: 'For Nearest Options',
     weatherButton: 'For Weather Conditions',
-    googleMapsButton: 'Get Directions'
+    googleMapsButton: 'Get Directions',
+    clearMapClutter: 'Clear temporary map items'
   },
   fr: {
     title: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
@@ -187,7 +188,8 @@ const translations = {
     distance: 'Distance',
     nearestButton: 'Pour les options les plus proches',
     weatherButton: 'Pour les conditions météorologiques',
-    googleMapsButton: 'Obtenir l’itinéraire'
+    googleMapsButton: 'Obtenir l’itinéraire',
+    clearMapClutter: 'Effacer les éléments temporaires'
   }
 };
 
@@ -250,6 +252,16 @@ function bearingBetween(from, to) {
 }
 
 function updateNearestRecommendations(latlng, targetPanel) {
+    if (!isOnMontrealIsland(latlng)) {
+      lastRecommendationPoint = null;
+      hideNearestRecommendations();
+      if (targetPanel) {
+        targetPanel.hidden = true;
+        targetPanel.textContent = '';
+      }
+      return;
+    }
+
     lastRecommendationPoint = latlng;
     if (!stopFeatures.length || !placesData) {
       return;
@@ -881,6 +893,27 @@ let busRoutesLayer;
 let busRoutesVisible = false;
 let placeSearchTerm = '';
 let selectedPlaceFeature = null;
+
+map.on('clearMapClutter', function () {
+  clearTimeout(weatherRequestTimer);
+  if (weatherPopup) {
+    map.closePopup(weatherPopup);
+  }
+  if (weatherLoadingPopup) {
+    map.closePopup(weatherLoadingPopup);
+  }
+  map.closePopup();
+  weatherPopup = null;
+  weatherLoadingPopup = null;
+  lastRecommendationPoint = null;
+  hideNearestRecommendations();
+  selectedPlaceFeature = null;
+
+  const placeDetails = document.getElementById('place-details');
+  if (placeDetails) {
+    placeDetails.hidden = true;
+  }
+});
 
 // Update the page with a small JavaScript demonstration.
 const center = document.getElementById('center');

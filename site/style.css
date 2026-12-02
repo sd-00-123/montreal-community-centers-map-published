@@ -96,6 +96,22 @@ h1, h2 { color: var(--accent); }
   font-size: 15px !important;
   font-weight: bold;
 }
+#map .memory-clear-button {
+  background: #fff;
+  border: 1px solid #1F2D5A;
+  border-radius: 4px;
+  color: #1F2D5A;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 6px;
+  min-height: 40px;
+  width: 100%;
+}
+#map .memory-clear-button:focus-visible {
+  outline: 3px solid #DCBD23;
+  outline-offset: 2px;
+}
 
 #map .leaflet-top.leaflet-right .memory-panel {
   margin-top: 100px;
