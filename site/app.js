@@ -52,6 +52,7 @@ const translations = {
     selectedPlace: 'Selected Place',
     selectPlacePrompt: 'Select a place marker on the map to see its description and details.',
     description: 'Description',
+    descriptionUnavailableInFrench: 'A French description is not available for this place.',
     accessibility: 'Accessibility',
     filterHeading: 'Map filters',
     moreMapOptions: 'More map options',
@@ -138,6 +139,7 @@ const translations = {
     selectedPlace: 'Lieu sélectionné',
     selectPlacePrompt: 'Sélectionnez un marqueur sur la carte pour voir sa description et ses détails.',
     description: 'Description',
+    descriptionUnavailableInFrench: 'La description en français n’est pas disponible pour ce lieu.',
     accessibility: 'Accessibilité',
     filterHeading: 'Filtres de la carte',
     moreMapOptions: 'Plus d’options de carte',
@@ -883,6 +885,7 @@ let boroughFeatures = [];
 let selectedBorough = '';
 let placeCategories;
 let placesData;
+let frenchPlaceTranslations = {};
 let boroughLayer;
 let boroughDensity = {};
 // MANAGEMENT: These visibility flags control the legend toggles below.
@@ -1337,8 +1340,17 @@ function showPlaceDetails(feature) {
 
   selectedPlaceFeature = feature;
   const properties = feature.properties;
-  const description = String(properties.description || translate('notAvailable'))
+  const frenchProperties = currentLanguage === 'fr'
+    ? frenchPlaceTranslations[properties.url_fiche]
+    : null;
+  const descriptionValue = currentLanguage === 'fr'
+    ? frenchProperties
+      ? frenchProperties.description || translate('notAvailable')
+      : translate('descriptionUnavailableInFrench')
+    : properties.description || translate('notAvailable');
+  const description = String(descriptionValue)
     .replace(/\r?\n/g, '<br>');
+  const details = frenchProperties || properties;
   content.innerHTML =
     '<h3>' + escapeHtml(properties.titre_lieu || translate('notAvailable')) + '</h3>' +
     '<p><strong>' + translate('description') + ':</strong><br>' +
@@ -1346,13 +1358,13 @@ function showPlaceDetails(feature) {
     '<p><strong>' + translate('address') + ':</strong> ' +
     escapeHtml(properties.adresse_principale || translate('notAvailable')) + '<br>' +
     '<strong>' + translate('type') + ':</strong> ' +
-    escapeHtml(translatePlaceValue(properties.types)) + '<br>' +
+    escapeHtml(translatePlaceValue(details.types || properties.types)) + '<br>' +
     '<strong>' + translate('installation') + ':</strong> ' +
-    escapeHtml(translatePlaceValue(properties.installations)) + '<br>' +
+    escapeHtml(translatePlaceValue(details.installations || properties.installations)) + '<br>' +
     '<strong>' + translate('accessibility') + ':</strong> ' +
-    escapeHtml(translatePlaceValue(properties.accessibilite)) + '<br>' +
+    escapeHtml(translatePlaceValue(details.accessibilite || properties.accessibilite)) + '<br>' +
     '<strong>' + translate('borough') + ':</strong> ' +
-    escapeHtml(properties.arrondissements || translate('notAvailable')) + '</p>';
+    escapeHtml(details.arrondissements || properties.arrondissements || translate('notAvailable')) + '</p>';
   panel.hidden = false;
 }
 
@@ -1952,6 +1964,30 @@ Promise.all([
 //-------------------------------------------
 // MANAGEMENT / DATA LAYER: Montreal places and installation-type layers.
 // Update the source filename, place properties, or placeCategories mapping here.
+
+fetch(dataRoot + 'place_translations_fr.json')
+  .then(function (response) {
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status + ' loading French place translations');
+    }
+
+    return response.json();
+  })
+  .then(function (data) {
+    if (!data.places || typeof data.places !== 'object') {
+      throw new Error('place_translations_fr.json does not contain a places object');
+    }
+
+    frenchPlaceTranslations = data.places;
+    if (selectedPlaceFeature) {
+      showPlaceDetails(selectedPlaceFeature);
+    }
+  })
+  .catch(function (err) {
+    showDataLoadError('place_translations_fr.json');
+
+    console.error(err);
+  });
 
 fetch(dataRoot + 'mtl_places_clean_output.geojson')
   .then(function (response) {
