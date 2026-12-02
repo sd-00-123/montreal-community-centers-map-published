@@ -889,8 +889,8 @@ const colours = {
   'Parks and gardens': '#32d515aa',
   'Sports and recreation': '#e27f39',
   'Metro Stations': '#7B2CBF',
-  'Transit Bus Lines': '#a6998c',
-  ' Transit Bus Stops': '#82816f2d'
+  'Transit Bus Lines': '#c2a589',
+  ' Transit Bus Stops': '#4d4c452d'
 };
 
 const categoryColors = {
