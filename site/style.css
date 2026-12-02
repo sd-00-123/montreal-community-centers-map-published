@@ -105,7 +105,7 @@ h1, h2 { color: var(--accent); }
   font-size: 14px;
   font-weight: bold;
   margin-top: 6px;
-  min-height: 40px;
+  min-height: 44px;
   width: 100%;
 }
 #map .memory-clear-button:hover {
@@ -119,9 +119,83 @@ h1, h2 { color: var(--accent); }
   outline: 3px solid #DCBD23;
   outline-offset: 2px;
 }
+#map .memory-panel [data-m="add"],
+#map .memory-panel [data-m="export"] {
+  background: #1F2D5A;
+  border: 0;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  min-height: 44px;
+  padding: 8px;
+  width: 100%;
+}
+#map .memory-panel [data-m="add"]:hover,
+#map .memory-panel [data-m="export"]:hover {
+  background: #2b3f7d;
+}
+#map .memory-panel [data-m="add"]:focus-visible,
+#map .memory-panel [data-m="export"]:focus-visible,
+#map .memory-panel .memory-more summary:focus-visible {
+  outline: 3px solid #DCBD23;
+  outline-offset: 2px;
+}
+#map .memory-panel [data-m="add-hint"] {
+  font-size: 13px;
+  margin-top: 6px;
+}
+#map .memory-panel [data-m="status"] {
+  font-size: 12px;
+  line-height: 1.3;
+}
+#map .memory-panel .memory-more {
+  margin-top: 6px;
+}
+#map .memory-panel .memory-more summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  font-weight: bold;
+  justify-content: space-between;
+  min-height: 44px;
+}
+#map .memory-panel .memory-more summary::after {
+  content: "+";
+  font-size: 18px;
+  margin-left: 8px;
+}
+#map .memory-panel .memory-more[open] summary::after {
+  content: "\2212";
+}
+#map .leaflet-popup-content form select,
+#map .leaflet-popup-content form input,
+#map .leaflet-popup-content form button {
+  box-sizing: border-box;
+  font-size: 16px;
+  min-height: 44px;
+  width: 100%;
+}
+#map .leaflet-popup-content form input {
+  padding: 8px;
+}
+#map .leaflet-popup-content form button {
+  margin-top: 6px;
+}
 
 #map .leaflet-top.leaflet-right .memory-panel {
   margin-top: 100px;
+}
+@media (max-width: 700px) {
+  #map .leaflet-top.leaflet-right .memory-panel {
+    box-sizing: border-box;
+    max-width: min(220px, calc(100vw - 88px)) !important;
+    padding: 6px 8px !important;
+    width: min(220px, calc(100vw - 88px)) !important;
+  }
 }
 
 .language-control button:hover,

@@ -47,7 +47,9 @@ const MEMORY_SDK = "https://www.gstatic.com/firebasejs/12.18.0/";   // pinned ve
 const MEMORY_TEXT = {
   en: {
     addPoint: "Add a point",
-    addingPoint: "Now click the map (or press again to cancel)",
+    cancelAddingPoint: "Cancel placement",
+    addingPoint: "Tap the map to place the point.",
+    moreMapTools: "More map tools",
     clearMapClutter: "Clear temporary map items",
     loading: "Loading...",
     downloadPoints: "Download points (GeoJSON)",
@@ -77,7 +79,9 @@ const MEMORY_TEXT = {
   },
   fr: {
     addPoint: "Ajouter un point",
-    addingPoint: "Cliquez sur la carte maintenant (ou appuyez de nouveau pour annuler)",
+    cancelAddingPoint: "Annuler le placement",
+    addingPoint: "Touchez la carte pour placer le point.",
+    moreMapTools: "Plus d’outils cartographiques",
     clearMapClutter: "Effacer les éléments temporaires",
     loading: "Chargement...",
     downloadPoints: "Télécharger les points (GeoJSON)",
@@ -134,11 +138,15 @@ function addMemory(map) {
       const box = L.DomUtil.create("div", "memory-panel");
       box.style.cssText = "background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.35);font:14px Arial,sans-serif;max-width:230px";
       box.innerHTML =
-        '<button type="button" data-m="add" style="width:100%;min-height:40px;font-weight:bold;cursor:pointer"></button>' +
-        '<button type="button" data-m="clear" class="memory-clear-button"></button>' +
+        '<button type="button" data-m="add" aria-pressed="false" style="width:100%;min-height:44px;font-weight:bold;cursor:pointer"></button>' +
+        '<div data-m="add-hint" role="status" hidden></div>' +
         '<div data-m="status" role="status" style="margin:6px 0"></div>' +
-        '<ul data-m="legend" style="list-style:none;margin:0 0 6px;padding:0"></ul>' +
-        '<button type="button" data-m="export" style="width:100%;cursor:pointer"></button>';
+        '<details data-m="more" class="memory-more">' +
+        '<summary></summary>' +
+        '<button type="button" data-m="clear" class="memory-clear-button"></button>' +
+        '<ul data-m="legend" style="list-style:none;margin:6px 0;padding:0"></ul>' +
+        '<button type="button" data-m="export"></button>' +
+        '</details>';
       L.DomEvent.disableClickPropagation(box);
       return box;
     }
@@ -263,7 +271,10 @@ function addMemory(map) {
   // before Leaflet sees it, so your map's own click actions (nearest place, popups) do not also fire.
   function setAdding(on) {
     adding = on;
-    $("add").textContent = on ? memoryText("addingPoint") : memoryText("addPoint");
+    $("add").textContent = on ? memoryText("cancelAddingPoint") : memoryText("addPoint");
+    $("add").setAttribute("aria-pressed", String(on));
+    $("add-hint").textContent = on ? memoryText("addingPoint") : "";
+    $("add-hint").hidden = !on;
     map.getContainer().style.cursor = on ? "crosshair" : "";
   }
   $("add").addEventListener("click", () => setAdding(!adding));
@@ -311,6 +322,7 @@ function addMemory(map) {
   function applyLanguage() {
     $("export").textContent = memoryText("downloadPoints");
     $("clear").textContent = memoryText("clearMapClutter");
+    $("more").querySelector("summary").textContent = memoryText("moreMapTools");
     renderLegend();
     setAdding(adding);
     draw();
