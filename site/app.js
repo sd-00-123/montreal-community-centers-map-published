@@ -20,13 +20,13 @@ let recommendationLayer = L.layerGroup().addTo(map);
 // The language button and every data-driven label use these translation keys.
 const translations = {
   en: {
-    title: 'Montreal Elderly Community and Recreation Centers / Places',
-    mapDescription: 'Use the map controls to zoom and move around the map. Select a point or route to view more details. Use the map to identify the location of recreation and community centers and plan transit to these locations accordingly.',
+    title: 'Montreal Community & Recreation Map for Older Adults',
+    mapDescription: 'For older adults and their loved ones, this map helps locate community and recreation spaces across Montreal. Search by place, borough, or postal code, then select a marker for details.',
     howToHeading: 'How to use this map:',
     howToInstructions: 'Search for a place, borough, or postal code; open “More map options” for filters and layers; select a marker to see details.',
     loadingMap: 'Loading map...',
     welcomeMessage: 'Hello there, I hope you enjoy using this map',
-    mapRegionLabel: 'Map of elderly community and recreation centers',
+    mapRegionLabel: 'Montreal community and recreation map for older adults',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     resetView: 'Reset view',
@@ -104,13 +104,13 @@ const translations = {
     googleMapsButton: 'Get Directions'
   },
   fr: {
-    title: 'Centres communautaires et de loisirs pour personnes âgées de Montréal / Lieux',
-    mapDescription: 'Utilisez les commandes de la carte pour zoomer et vous déplacer. Sélectionnez un point ou un trajet pour voir plus de détails. Utilisez la carte pour trouver les centres de loisirs et communautaires et planifier votre trajet.',
+    title: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
+    mapDescription: 'Cette carte aide les personnes aînées et leurs proches à trouver des lieux communautaires et de loisirs à Montréal. Recherchez un lieu, un arrondissement ou un code postal, puis sélectionnez un marqueur pour afficher ses détails.',
     howToHeading: 'Comment utiliser cette carte :',
     howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; ouvrez « Plus d’options de carte » pour afficher les filtres et les couches; sélectionnez un marqueur pour voir les détails.',
     loadingMap: 'Chargement de la carte...',
     welcomeMessage: 'Bonjour, j’espère que vous apprécierez cette carte',
-    mapRegionLabel: 'Carte des centres communautaires et de loisirs pour personnes âgées',
+    mapRegionLabel: 'Carte communautaire et de loisirs de Montréal pour les personnes aînées',
     zoomIn: 'Zoomer',
     zoomOut: 'Dézoomer',
     resetView: 'Réinitialiser la vue',
