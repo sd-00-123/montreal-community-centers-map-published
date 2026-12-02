@@ -890,7 +890,7 @@ const colours = {
   'Sports and recreation': '#e27f39',
   'Metro Stations': '#7B2CBF',
   'Transit Bus Lines': '#897b4f',
-  ' Transit Bus Stops': '#3e3d382d'
+  ' Transit Bus Stops': '#758ecd2d'
 };
 
 const categoryColors = {
