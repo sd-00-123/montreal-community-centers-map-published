@@ -6,7 +6,29 @@ header h1 { margin: 0; font-size: 20px; }
 header p { margin: 4px 0 0; font-size: 14px; color: #DCBD23; }
 #map { height: calc(100vh - 62px); }
 .legend { background: #fff; padding: 6px 10px; border-radius: 6px; line-height: 1.6; font-size: 13px; }
-.legend span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.legend .legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.legend .category-symbol {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  margin-right: 3px;
+  text-align: center;
+  vertical-align: middle;
+}
+.legend .legend-line-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin: 0 6px 3px 0;
+  vertical-align: middle;
+}
 
 
 
@@ -371,11 +393,22 @@ a { color: var(--accent); }
   margin-bottom: 4px;
 }
 .installation-filter label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 15px;
   margin: 3px 0;
 }
-.legend-toggle { cursor: pointer; }
+.installation-filter input { margin: 0; }
+.installation-filter .filter-icon {
+  width: 20px;
+  text-align: center;
+}
+.legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
 .legend-toggle input { margin: 0 6px 0 0; }
 
 /* on a narrow screen the panel goes below the map instead of squeezing it to nothing. */

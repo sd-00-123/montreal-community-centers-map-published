@@ -866,9 +866,13 @@ let placesData;
 let boroughLayer;
 let boroughDensity = {};
 // MANAGEMENT: These visibility flags control the legend toggles below.
-let boroughDensityVisible = true;
+let boroughDensityVisible = false;
 let metroLayer;
-let metroLayerVisible = true;
+let metroLayerVisible = false;
+let busStopsLayer;
+let busStopsVisible = false;
+let busRoutesLayer;
+let busRoutesVisible = false;
 let placeSearchTerm = '';
 let selectedPlaceFeature = null;
 
@@ -930,26 +934,30 @@ function updateBoroughStyles() {
 }
 
 function updateBoroughLayerVisibility() {
-  if (!boroughLayer) {
-    return;
-  }
-
-  if (boroughDensityVisible) {
-    boroughLayer.addTo(map);
-  } else {
-    map.removeLayer(boroughLayer);
-  }
+  updateOptionalLayerVisibility(boroughLayer, boroughDensityVisible);
 }
 
 function updateMetroLayerVisibility() {
-  if (!metroLayer) {
+  updateOptionalLayerVisibility(metroLayer, metroLayerVisible);
+}
+
+function updateBusStopsLayerVisibility() {
+  updateOptionalLayerVisibility(busStopsLayer, busStopsVisible);
+}
+
+function updateBusRoutesLayerVisibility() {
+  updateOptionalLayerVisibility(busRoutesLayer, busRoutesVisible);
+}
+
+function updateOptionalLayerVisibility(layer, visible) {
+  if (!layer) {
     return;
   }
 
-  if (metroLayerVisible) {
-    metroLayer.addTo(map);
+  if (visible) {
+    layer.addTo(map);
   } else {
-    map.removeLayer(metroLayer);
+    map.removeLayer(layer);
   }
 }
 
@@ -1259,8 +1267,13 @@ function updatePlaceCount() {
     return;
   }
 
+  const visibleCategories = Object.keys(placeCategories || {}).filter(function (category) {
+    const checkbox = document.querySelector('[data-category="' + category + '"]');
+    return checkbox && checkbox.checked;
+  });
   const shown = placesData.features.filter(function (feature) {
-    return featureMatchesSearch(feature) &&
+    return visibleCategories.indexOf(feature.properties.types) !== -1 &&
+      featureMatchesSearch(feature) &&
       featureBelongsToBorough(feature, selectedBorough);
   }).length;
 
@@ -1518,6 +1531,7 @@ function setupInstallationFilters() {
       } else {
         map.removeLayer(layer);
       }
+      updatePlaceCount();
     });
   });
 }
@@ -1590,18 +1604,23 @@ const legend = L.control({ position: 'bottomright' });
 
 legend.onAdd = function () {
   const div = L.DomUtil.create('div', 'legend');
-  const categoryLabels = {
+  const placeCategoryLabels = {
     'Community Centers': translate('community'),
     'Parks and gardens': translate('parks'),
-    'Sports and recreation': translate('sports'),
-    'Transit Bus Lines': currentLanguage === 'fr' ? 'Lignes d’autobus' : 'Transit Bus Lines',
-    ' Transit Bus Stops': currentLanguage === 'fr' ? 'Arrêts d’autobus' : 'Transit Bus Stops',
-    'Metro Stations': currentLanguage === 'fr' ? 'Stations de métro' : 'Metro Stations'
+    'Sports and recreation': translate('sports')
   };
-  const categoryItems = Object.keys(colours).filter(function (k) {
-    return k !== 'Metro Stations';
-  }).map(function (k) {
-    return '<span style="background:' + colours[k] + '"></span>' + categoryLabels[k];
+  const categoryItems = Object.keys(placeCategoryLabels).map(function (category) {
+    let symbol;
+    if (category === 'Parks and gardens') {
+      symbol = '<span class="category-symbol" aria-hidden="true">🌳</span>';
+    } else if (category === 'Sports and recreation') {
+      symbol = '<span class="category-symbol" aria-hidden="true">⚽</span>';
+    } else {
+      symbol = '<span class="legend-swatch" style="background:' +
+        colours[category] + '"></span>';
+    }
+
+    return symbol + placeCategoryLabels[category];
   }).join('<br>');
   const densityRows = [
     [100, translate('density100OrMore')],
@@ -1614,20 +1633,52 @@ legend.onAdd = function () {
     return '<i style="background:' + colourFor(row[0]) +
       '"></i>' + row[1];
   }).join('<br>');
+  const toggleRow = function (id, checked, symbol, label) {
+    return '<label class="legend-toggle">' +
+      '<input type="checkbox" id="' + id + '"' +
+      (checked ? ' checked' : '') + '>' +
+      symbol + label +
+      '</label>';
+  };
+  const transitLabels = currentLanguage === 'fr'
+    ? {
+      busLines: 'Lignes d’autobus',
+      busStops: 'Arrêts d’autobus',
+      metro: 'Stations de métro'
+    }
+    : {
+      busLines: 'Transit bus lines',
+      busStops: 'Transit bus stops',
+      metro: 'Metro stations'
+    };
 
   div.innerHTML =
-    '<label class="legend-toggle">' +
-    '<input type="checkbox" id="borough-density-toggle"' +
-    (boroughDensityVisible ? ' checked' : '') + '>' +
-    '<strong>' + translate('boroughDensity') + '</strong>' +
-    '</label><br>' +
+    toggleRow(
+      'borough-density-toggle',
+      boroughDensityVisible,
+      '',
+      '<strong>' + translate('boroughDensity') + '</strong>'
+    ) + '<br>' +
     densityItems +
-    '<br><label class="legend-toggle">' +
-    '<input type="checkbox" id="metro-layer-toggle"' +
-    (metroLayerVisible ? ' checked' : '') + '>' +
-    '<span style="background:' + colours['Metro Stations'] + '"></span>' +
-    (currentLanguage === 'fr' ? 'Stations de métro' : 'Metro Stations') +
-    '</label>' +
+    '<br>' + toggleRow(
+      'metro-layer-toggle',
+      metroLayerVisible,
+      '<span class="legend-swatch" style="background:' +
+        colours['Metro Stations'] + '"></span>',
+      transitLabels.metro
+    ) + '<br>' + toggleRow(
+      'bus-lines-toggle',
+      busRoutesVisible,
+      '<span class="legend-line-swatch" style="background:' +
+        colours['Transit Bus Lines'] + '"></span>',
+      transitLabels.busLines
+    ) + '<br>' + toggleRow(
+      'bus-stops-toggle',
+      busStopsVisible,
+      '<span class="legend-swatch" style="background:' +
+        colours[' Transit Bus Stops'] + '"></span>',
+      transitLabels.busStops
+    ) +
     '<br><strong>' + translate('mapCategories') + '</strong><br>' +
     categoryItems;
   L.DomEvent.disableClickPropagation(div);
@@ -1638,6 +1689,14 @@ legend.onAdd = function () {
   div.querySelector('#metro-layer-toggle').addEventListener('change', function (event) {
     metroLayerVisible = event.target.checked;
     updateMetroLayerVisibility();
+  });
+  div.querySelector('#bus-lines-toggle').addEventListener('change', function (event) {
+    busRoutesVisible = event.target.checked;
+    updateBusRoutesLayerVisibility();
+  });
+  div.querySelector('#bus-stops-toggle').addEventListener('change', function (event) {
+    busStopsVisible = event.target.checked;
+    updateBusStopsLayerVisibility();
   });
   return div;
 };
@@ -1707,7 +1766,7 @@ Promise.all([
     };
 
     // DATA LAYER: Change stop marker appearance or popup fields in this block.
-    const stopsLayer = L.geoJSON(shown, {
+    busStopsLayer = L.geoJSON(shown, {
       // Draw each stop as a small circle instead of a default map pin.
       pointToLayer: function (feature, latlng) {
         return L.circleMarker(latlng, {
@@ -1731,7 +1790,7 @@ Promise.all([
       }
     });
 
-    stopsLayer.addTo(map);
+    updateBusStopsLayerVisibility();
 
     // DATA LAYER: Metro station styling and popup fields.
     metroLayer = L.geoJSON({
@@ -1767,9 +1826,9 @@ Promise.all([
     if (!dataLoadError) {
       setMapStatus(
         shown.features.length + ' of ' + stopsData.features.length +
-          ' stops and ' + metroFeatures.length + ' metro stations shown',
+          ' stops and ' + metroFeatures.length + ' metro stations available',
         shown.features.length + ' sur ' + stopsData.features.length +
-          ' arrêts et ' + metroFeatures.length + ' stations de métro affichés'
+          ' arrêts et ' + metroFeatures.length + ' stations de métro disponibles'
       );
     }
 
@@ -1807,7 +1866,7 @@ Promise.all([
       };
     });
 
-    const shapesLayer = L.geoJSON({
+    busRoutesLayer = L.geoJSON({
       type: 'FeatureCollection',
       features: lineFeatures
     }, {
@@ -1830,12 +1889,12 @@ Promise.all([
       }
     });
 
-    shapesLayer.addTo(map);
+    updateBusRoutesLayerVisibility();
 
     if (!dataLoadError) {
       appendMapStatus(
-        '\n' + lineFeatures.length + ' transit shapes displayed',
-        '\n' + lineFeatures.length + ' tracés d’autobus affichés'
+        '\n' + lineFeatures.length + ' transit routes available',
+        '\n' + lineFeatures.length + ' lignes d’autobus disponibles'
       );
     }
   })
@@ -1896,8 +1955,8 @@ fetch(dataRoot + 'mtl_places_clean_output.geojson')
 
     if (!dataLoadError) {
       setMapStatus(
-        placesData.features.length + ' of ' + data.features.length + ' places shown',
-        placesData.features.length + ' lieux sur ' + data.features.length + ' affichés'
+        placesData.features.length + ' places available',
+        placesData.features.length + ' lieux disponibles'
       );
     }
 
