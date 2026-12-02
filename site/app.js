@@ -23,7 +23,7 @@ const translations = {
     title: 'Montreal Elderly Community and Recreation Centers / Places',
     mapDescription: 'Use the map controls to zoom and move around the map. Select a point or route to view more details. Use the map to identify the location of recreation and community centers and plan transit to these locations accordingly.',
     howToHeading: 'How to use this map:',
-    howToInstructions: 'Search for a place, borough, or postal code; use the checkboxes to filter place types; select a marker to see details.',
+    howToInstructions: 'Search for a place, borough, or postal code; open “More map options” for filters and layers; select a marker to see details.',
     loadingMap: 'Loading map...',
     welcomeMessage: 'Hello there, I hope you enjoy using this map',
     mapRegionLabel: 'Map of elderly community and recreation centers',
@@ -31,6 +31,7 @@ const translations = {
     zoomOut: 'Zoom out',
     resetView: 'Reset view',
     mapCategories: 'Map categories',
+    mapLayersAndLegend: 'Map layers and legend',
     mapContributors: 'contributors',
     selectedMapLocation: 'Selected Map Location',
     lineLabel: 'Line',
@@ -51,6 +52,7 @@ const translations = {
     description: 'Description',
     accessibility: 'Accessibility',
     filterHeading: 'Map filters',
+    moreMapOptions: 'More map options',
     boroughLabel: 'Filter and zoom to borough',
     allBoroughs: 'All Boroughs',
     installationType: 'Installation type',
@@ -105,7 +107,7 @@ const translations = {
     title: 'Centres communautaires et de loisirs pour personnes âgées de Montréal / Lieux',
     mapDescription: 'Utilisez les commandes de la carte pour zoomer et vous déplacer. Sélectionnez un point ou un trajet pour voir plus de détails. Utilisez la carte pour trouver les centres de loisirs et communautaires et planifier votre trajet.',
     howToHeading: 'Comment utiliser cette carte :',
-    howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; utilisez les cases à cocher pour filtrer les types de lieux; sélectionnez un marqueur pour voir les détails.',
+    howToInstructions: 'Recherchez un lieu, un arrondissement ou un code postal; ouvrez « Plus d’options de carte » pour afficher les filtres et les couches; sélectionnez un marqueur pour voir les détails.',
     loadingMap: 'Chargement de la carte...',
     welcomeMessage: 'Bonjour, j’espère que vous apprécierez cette carte',
     mapRegionLabel: 'Carte des centres communautaires et de loisirs pour personnes âgées',
@@ -113,6 +115,7 @@ const translations = {
     zoomOut: 'Dézoomer',
     resetView: 'Réinitialiser la vue',
     mapCategories: 'Catégories de la carte',
+    mapLayersAndLegend: 'Couches de la carte et légende',
     mapContributors: 'contributeurs',
     selectedMapLocation: 'Lieu sélectionné sur la carte',
     lineLabel: 'Ligne',
@@ -132,6 +135,7 @@ const translations = {
     description: 'Description',
     accessibility: 'Accessibilité',
     filterHeading: 'Filtres de la carte',
+    moreMapOptions: 'Plus d’options de carte',
     boroughLabel: 'Filtrer et zoomer sur un arrondissement',
     allBoroughs: 'Tous les arrondissements',
     installationType: 'Type d’installation',
@@ -526,8 +530,7 @@ function setupLanguageToggle() {
     if (lastRecommendationPoint) {
       updateNearestRecommendations(lastRecommendationPoint);
     }
-    map.removeControl(legend);
-    legend.addTo(map);
+    renderMapLayerOptions();
   });
   applyLanguage();
   updateZoomControl();
@@ -1600,10 +1603,14 @@ fetch(dataRoot + 'mtl_bound.geojson')
 // Change LIMIT to cap features, or update the filenames in the Promise.all below.
 const LIMIT = Infinity;
 
-const legend = L.control({ position: 'bottomright' });
+function renderMapLayerOptions() {
+  const container = document.getElementById('map-layer-options');
+  if (!container) {
+    throw new Error('Map layer options container was not found.');
+  }
 
-legend.onAdd = function () {
-  const div = L.DomUtil.create('div', 'legend');
+  const div = document.createElement('div');
+  div.className = 'legend';
   const placeCategoryLabels = {
     'Community Centers': translate('community'),
     'Parks and gardens': translate('parks'),
@@ -1681,7 +1688,6 @@ legend.onAdd = function () {
     ) +
     '<br><strong>' + translate('mapCategories') + '</strong><br>' +
     categoryItems;
-  L.DomEvent.disableClickPropagation(div);
   div.querySelector('#borough-density-toggle').addEventListener('change', function (event) {
     boroughDensityVisible = event.target.checked;
     updateBoroughLayerVisibility();
@@ -1698,10 +1704,11 @@ legend.onAdd = function () {
     busStopsVisible = event.target.checked;
     updateBusStopsLayerVisibility();
   });
-  return div;
-};
+  container.innerHTML = '';
+  container.appendChild(div);
+}
 
-legend.addTo(map);
+renderMapLayerOptions();
 
 
 
